@@ -1,0 +1,72 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE - VSCode
+.vscode/
+*.code-workspace
+
+# IDE - IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# IDE - Eclipse
+.classpath
+.project
+.settings/
+.c9/
+*.launch
+
+# IDE - NetBeans
+nbproject/
+nbbuild/
+nbdist/
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Build outputs
+out/
+build/
+dist/
+*.class
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Logs
+*.log
+log/
+
+# Spring Boot
+application.log
+.h2.server.properties
+
+# Database
+*.db
+*.sqlite
+
+# IDE Temp
+*.swp
+*.swo
+*~
+.vimrc
+
+# Node (if applicable)
+node_modules/
+package-lock.json
+yarn.lock

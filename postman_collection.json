@@ -1,0 +1,142 @@
+{
+  "info": {
+    "_postman_id": "food-choose-service",
+    "name": "Food Choose Service API",
+    "description": "Collection for testing Food Choose Service REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/food/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "food", "health"]
+        },
+        "description": "Check if the Food Service is running"
+      }
+    },
+    {
+      "name": "Choose Sea Food (POST)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"foodType\": \"seaFood\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/food/choose",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "food", "choose"]
+        },
+        "description": "Choose sea food - Expected: name=魚, price=50"
+      }
+    },
+    {
+      "name": "Choose Meat (POST)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"foodType\": \"meat\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/food/choose",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "food", "choose"]
+        },
+        "description": "Choose meat - Expected: name=牛肉, price=100"
+      }
+    },
+    {
+      "name": "Choose Sea Food (GET)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/food/choose?foodType=seaFood",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "food", "choose"],
+          "query": [
+            {
+              "key": "foodType",
+              "value": "seaFood"
+            }
+          ]
+        },
+        "description": "Choose sea food with query parameter - Expected: name=魚, price=50"
+      }
+    },
+    {
+      "name": "Choose Meat (GET)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/food/choose?foodType=meat",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "food", "choose"],
+          "query": [
+            {
+              "key": "foodType",
+              "value": "meat"
+            }
+          ]
+        },
+        "description": "Choose meat with query parameter - Expected: name=牛肉, price=100"
+      }
+    },
+    {
+      "name": "Invalid Food Type",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"foodType\": \"invalid\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/food/choose",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "food", "choose"]
+        },
+        "description": "Test with invalid food type - Expected: 400 Bad Request"
+      }
+    }
+  ]
+}
