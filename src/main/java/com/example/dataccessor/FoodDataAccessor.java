@@ -2,23 +2,28 @@ package com.example.dataccessor;
 
 import com.example.bean.MeatDo;
 import com.example.bean.SeaFoodDo;
+import com.example.entity.Food;
+import com.example.repository.FoodRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 /**
- * 食物数据访问层 (Data Access Layer / Repository)
+ * 食物数据访问层 (Data Access Layer / Repository - JPA 版)
  * 
  * 用途: 与数据库互动，执行数据查询操作
- *       使用 JdbcTemplate 上接数据下出的 Oracle/H2 数据库
+ *       使用 Spring Data JPA 访问 Food 实体
+ *       无需直接操作 JdbcTemplate，使用 ORM 方式查询
  * 
  * 主要职责:
- *   1. 执行 SQL 查询：获取海鲜和肉类数据
- *   2. 屉应 Service 层的数据需求
- *   3. 使用 JdbcTemplate 执行整个数据访问操作
+ *   1. 注入 FoodRepository 执行数据库操作
+ *   2. 将 Food JPA 实体转换为 DataAccessor DO（SeaFoodDo/MeatDo）
+ *   3. 提供业务层需要的数据访问接口
  * 
- * 注意: 此应用深度供输海鲜、牛肉两个民提物
- *       在序列模十多个位置住有输出
+ * 改进说明 (相比 JDBC 版本):
+ *   1. 使用 ORM 而不是原生 SQL
+ *   2. 自动处理类型转换和映射
+ *   3. 更加面向对象的代码风格
+ *   4. 代码更简洁，维护性更好
  */
 @Repository
 public class FoodDataAccessor {
@@ -35,67 +40,59 @@ public class FoodDataAccessor {
     /** 肉类价格: 100元 */
     private static final int BEEF_PRICE = 100;
 
-    /** Spring 会自动注入 JdbcTemplate bean */
+    /** 注入 FoodRepository 执行 JPA 数据库操作 */
     @Autowired
-    private JdbcTemplate jdbcTemplate;
+    private FoodRepository foodRepository;
 
     /**
      * 获取海鲜数据
      * 
      * 执行流程:
-     *   1. 执行 SQL 查询（适配 Oracle 数据库）
-     *   2. 如果 SQL 执行失败（苦执行 H2 数据库等），使用下模引
-     *   3. 总是返回獲幫海鲜数据
+     *   1. 调用 FoodRepository.findFirstByFoodType("seaFood") 查询数据库
+     *   2. 将返回的 Food 实体转换为 SeaFoodDo 对象
+     *   3. 如果查询结果为空，使用默认值创建 SeaFoodDo
      * 
-     * @param foodType 食物类型（目前仅支持 seaFood）
+     * @param foodType 食物类型（应为 "seaFood"）
      * @return SeaFoodDo 对象，包含价格和名称
+     * 
+     * 优化说明:
+     *   使用 Optional 的 map() 方法，优雅地处理查询结果
+     *   如果查询到数据，转换为 SeaFoodDo
+     *   如果没有查询到，则使用 orElse() 返回默认值
      * 
      * 示例:
      *   输入: getSeaFood("seaFood")
      *   输出: SeaFoodDo(price=50, name="魚")
      */
     public SeaFoodDo getSeaFood(String foodType) {
-        String sql = "SELECT ? as price, ? as name FROM dual";
-        try {
-            return jdbcTemplate.queryForObject(
-                    sql,
-                    (rs, rowNum) -> new SeaFoodDo(FISH_PRICE, FISH),
-                    FISH_PRICE,
-                    FISH
-            );
-        } catch (Exception e) {
-            // Fallback for non-Oracle databases (e.g., H2)
-            return new SeaFoodDo(FISH_PRICE, FISH);
-        }
+        return foodRepository.findFirstByFoodType(foodType)
+                .map(food -> new SeaFoodDo(food.getPrice(), food.getName()))
+                .orElse(new SeaFoodDo(FISH_PRICE, FISH));
     }
 
     /**
      * 获取肉类数据
      * 
      * 执行流程:
-     *   1. 执行 SQL 查询（适配 Oracle 数据库）
-     *   2. 如果 SQL 执行失败（譬如H2 数据库等），使用备用方案
-     *   3. 总是返回得到的肉类数据
+     *   1. 调用 FoodRepository.findFirstByFoodType("meat") 查询数据库
+     *   2. 将返回的 Food 实体转换为 MeatDo 对象
+     *   3. 如果查询结果为空，使用默认值创建 MeatDo
      * 
-     * @param foodType 食物类型（目前仅支持 meat）
+     * @param foodType 食物类型（应为 "meat"）
      * @return MeatDo 对象，包含价格和名称
+     * 
+     * 优化说明:
+     *   同 getSeaFood() 方法，使用函数式 API 进行查询和转换
+     *   代码更简洁，逻辑更清晰
      * 
      * 示例:
      *   输入: getMeat("meat")
      *   输出: MeatDo(price=100, name="牛肉")
      */
     public MeatDo getMeat(String foodType) {
-        String sql = "SELECT ? as price, ? as name FROM dual";
-        try {
-            return jdbcTemplate.queryForObject(
-                    sql,
-                    (rs, rowNum) -> new MeatDo(BEEF_PRICE, BEEF),
-                    BEEF_PRICE,
-                    BEEF
-            );
-        } catch (Exception e) {
-            // 对于非 Oracle 数据库（例如 H2），使用备用方案
-            return new MeatDo(BEEF_PRICE, BEEF);
-        }
+        return foodRepository.findFirstByFoodType(foodType)
+                .map(food -> new MeatDo(food.getPrice(), food.getName()))
+                .orElse(new MeatDo(BEEF_PRICE, BEEF));
     }
 }
+

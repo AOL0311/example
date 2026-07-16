@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * 食物控制器单元测试 (FoodController Unit Test)
+ * 食物控制器单元测试 (FoodController Unit Test - JPA 版)
  * 
  * 用途: 使用 JUnit 5 对 FoodController REST API 进行单元测试
  *       验证每个 API 端点是否正确地处理请求和返回响应
@@ -32,7 +32,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * 测试框架:
  *   - JUnit 5: 现代 Java 单元测试框架
  *   - Spring Boot Test: Spring 测试支持
- *   - MockMvc: 虚拟 HTTP 请求测试工具\n *   - Hamcrest: 测试断言库
+ *   - MockMvc: 虚拟 HTTP 请求测试工具
+ *   - Hamcrest: 测试断言库
+ * 
+ * 数据源说明:
+ *   - @SpringBootTest: 加载整个应用上下文进行集成测试
+ *   - @ActiveProfiles("h2"): 使用 H2 内存数据库
+ *   - JPA 自动创建 FOOD 表
+ *   - data.sql 自动插入测试数据
+ *   - 每个测试方法都使用真实的数据库操作
  * 
  * @SpringBootTest: 加载整个应用上下文进行集成测试
  * @AutoConfigureMockMvc: 自动配置 MockMvc Bean

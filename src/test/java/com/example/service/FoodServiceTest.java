@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * 食物服务单元测试 (FoodService Unit Test)
+ * 食物服务单元测试 (FoodService Unit Test - JPA 版)
  * 
  * 用途: 使用 JUnit 5 对 FoodService 业务逻辑层进行单元测试
  *       验证业务处理逻辑是否正确
@@ -30,8 +30,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   - Spring Boot Test: Spring 测试支持
  *   - Mockito: Mock 对象框架
  * 
- * @SpringBootTest: 加载整个应用上下文进行集成测试
- * @ActiveProfiles("h2"): 使用 H2 内存数据库进行测试
+ * 数据源说明:
+ *   - @SpringBootTest: 加载整个应用上下文进行集成测试
+ *   - @ActiveProfiles("h2"): 使用 H2 内存数据库
+ *   - 使用 JPA 进行数据访问（而不是 JDBC）
+ *   - data.sql 会自动初始化测试数据
  */
 @SpringBootTest
 @ActiveProfiles("h2")
