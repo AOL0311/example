@@ -3,6 +3,7 @@ package com.example.dataccessor;
 import com.example.bean.MeatDo;
 import com.example.bean.SeaFoodDo;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -16,6 +17,11 @@ import org.springframework.stereotype.Repository;
  *   1. 执行 SQL 查询：获取海鲜和肉类数据
  *   2. 屉应 Service 层的数据需求
  *   3. 使用 JdbcTemplate 执行整个数据访问操作
+ * 
+ * 缓存策略:
+ *   - 在数据访问层使用 Caffeine 缓存加速数据库查询
+ *   - 避免重复的数据库访问
+ *   - 每个方法都配置独立的缓存键
  * 
  * 注意: 此应用深度供输海鲜、牛肉两个民提物
  *       在序列模十多个位置住有输出
@@ -40,20 +46,34 @@ public class FoodDataAccessor {
     private JdbcTemplate jdbcTemplate;
 
     /**
-     * 获取海鲜数据
+     * 获取海鲜数据（支持 Caffeine 缓存）
      * 
      * 执行流程:
-     *   1. 执行 SQL 查询（适配 Oracle 数据库）
-     *   2. 如果 SQL 执行失败（苦执行 H2 数据库等），使用下模引
-     *   3. 总是返回獲幫海鲜数据
+     *   1. 检查 Caffeine 缓存中是否存在该 foodType 的海鲜数据
+     *      - 缓存命中：直接返回缓存结果（避免数据库查询）
+     *      - 缓存未命中：执行以下步骤
+     *   2. 执行 SQL 查询（适配 Oracle 数据库）
+     *   3. 如果 SQL 执行失败（譬如 H2 数据库等），使用备用方案
+     *   4. 自动缓存返回结果，下次查询直接使用缓存
      * 
      * @param foodType 食物类型（目前仅支持 seaFood）
      * @return SeaFoodDo 对象，包含价格和名称
      * 
-     * 示例:
+     * 示例 (第一次查询 - 缓存未命中):
      *   输入: getSeaFood("seaFood")
      *   输出: SeaFoodDo(price=50, name="魚")
+     *   说明: 会执行数据库查询，然后缓存结果
+     * 
+     * 示例 (第二次查询 - 缓存命中):
+     *   输入: getSeaFood("seaFood")
+     *   输出: SeaFoodDo(price=50, name="魚")
+     *   说明: 直接返回缓存结果，无需数据库查询
+     * 
+     * @Cacheable 注解说明:
+     *   - value="seaFoodCache" - 缓存名称为 "seaFoodCache"
+     *   - key="#foodType" - 缓存键使用参数 foodType 值
      */
+    @Cacheable(value = "seaFoodCache", key = "#foodType")
     public SeaFoodDo getSeaFood(String foodType) {
         String sql = "SELECT ? as price, ? as name FROM dual";
         try {
@@ -70,20 +90,34 @@ public class FoodDataAccessor {
     }
 
     /**
-     * 获取肉类数据
+     * 获取肉类数据（支持 Caffeine 缓存）
      * 
      * 执行流程:
-     *   1. 执行 SQL 查询（适配 Oracle 数据库）
-     *   2. 如果 SQL 执行失败（譬如H2 数据库等），使用备用方案
-     *   3. 总是返回得到的肉类数据
+     *   1. 检查 Caffeine 缓存中是否存在该 foodType 的肉类数据
+     *      - 缓存命中：直接返回缓存结果（避免数据库查询）
+     *      - 缓存未命中：执行以下步骤
+     *   2. 执行 SQL 查询（适配 Oracle 数据库）
+     *   3. 如果 SQL 执行失败（譬如 H2 数据库等），使用备用方案
+     *   4. 自动缓存返回结果，下次查询直接使用缓存
      * 
      * @param foodType 食物类型（目前仅支持 meat）
      * @return MeatDo 对象，包含价格和名称
      * 
-     * 示例:
+     * 示例 (第一次查询 - 缓存未命中):
      *   输入: getMeat("meat")
      *   输出: MeatDo(price=100, name="牛肉")
+     *   说明: 会执行数据库查询，然后缓存结果
+     * 
+     * 示例 (第二次查询 - 缓存命中):
+     *   输入: getMeat("meat")
+     *   输出: MeatDo(price=100, name="牛肉")
+     *   说明: 直接返回缓存结果，无需数据库查询
+     * 
+     * @Cacheable 注解说明:
+     *   - value="meatCache" - 缓存名称为 "meatCache"
+     *   - key="#foodType" - 缓存键使用参数 foodType 值
      */
+    @Cacheable(value = "meatCache", key = "#foodType")
     public MeatDo getMeat(String foodType) {
         String sql = "SELECT ? as price, ? as name FROM dual";
         try {
